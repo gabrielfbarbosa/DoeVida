@@ -5,7 +5,7 @@ description: Como criar uma nova feature/tela no DoeVida seguindo a arquitetura 
 
 # Criar feature no DoeVida
 
-## Estrutura de pacotes (single-module até a Fase 8)
+## Estrutura de pacotes (single-module até a Fase 4)
 
 ```
 br.com.doevida/
@@ -32,8 +32,8 @@ br.com.doevida/
 ## Direção de dependência
 
 `ui → domain ← data`. A UI nunca acessa `data` diretamente.
-Até a Fase 4, o ViewModel pode chamar o Repository direto (MVVM simples).
-A partir da Fase 5 (Clean Architecture), a chamada passa por UseCase.
+Até a Fase 3, o ViewModel pode chamar o Repository direto (MVVM simples).
+A partir da Fase 4 (Clean Architecture), a chamada passa por UseCase.
 
 ## Nomenclatura
 
@@ -42,7 +42,7 @@ A partir da Fase 5 (Clean Architecture), a chamada passa por UseCase.
 | Tela (composable) | `XxxScreen` — stateless, recebe UiState + callbacks | `HomeScreen` |
 | Estado | `XxxUiState` — data class imutável com defaults | `HomeUiState` |
 | ViewModel | `XxxViewModel` — um por tela | `HomeViewModel` |
-| Use case (Fase 5+) | `VerbNounUseCase` com `operator fun invoke()` | `GetNextDonationDateUseCase` |
+| Use case (Fase 4+) | `VerbNounUseCase` com `operator fun invoke()` | `GetNextDonationDateUseCase` |
 | Repositório | interface `XxxRepository` (domain) / `XxxRepositoryImpl` (data) | `DonationRepository` |
 
 ## Checklist ao criar uma feature
@@ -51,5 +51,5 @@ A partir da Fase 5 (Clean Architecture), a chamada passa por UseCase.
 2. DAO/Repository no `data`, se a feature precisar de dados — com teste
 3. `UiState` + `ViewModel` — com teste das transições de estado
 4. `XxxScreen` composable stateless + `@Preview`
-5. Fiação: rota no NavHost (Fase 3+) e binding no Hilt (Fase 2+)
+5. Fiação: rota no NavHost (quando houver múltiplas telas) e binding no Hilt (Fase 2+)
 6. Strings de UI em `strings.xml` (pt-BR), nunca hardcoded
