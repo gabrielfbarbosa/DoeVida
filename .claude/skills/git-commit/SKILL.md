@@ -11,8 +11,6 @@ description: Padrão de Git do DoeVida — Conventional Commits em inglês, um c
 <type>(<scope opcional>): <resumo imperativo, minúsculas, ≤ 72 caracteres>
 
 Corpo opcional: explica O PORQUÊ da mudança (o diff já mostra o quê).
-
-Co-Authored-By: Claude Fable 5 <noreply@anthropic.com>
 ```
 
 Types permitidos: `feat`, `fix`, `refactor`, `test`, `docs`, `chore`, `build`, `ci`,
