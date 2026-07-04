@@ -18,13 +18,16 @@ description: Convenções de testes do DoeVida — testes unitários (JUnit + Mo
 - **Room in-memory** (`Room.inMemoryDatabaseBuilder`) para DAOs.
 - **Compose Testing** (`createComposeRule` + `testTag`) para UI; Espresso onde Compose não alcança.
 
-## Cobertura obrigatória (sem isso a fase não fecha)
+## Cobertura obrigatória
+
+Consolidada na **Fase 4** (qualidade). Antes dela vale o mínimo inegociável:
+**toda regra de negócio pura nasce com teste** (ex.: cálculo de aptidão, Fase 3).
 
 1. **100% das regras de negócio do domain**, incluindo todos os casos de borda
    (ex.: exatamente 60/90 dias, limite anual atingido, histórico vazio).
 2. **Toda transição de estado de ViewModel** (inicial → loading → sucesso/erro).
 3. **Todo DAO** (queries; migrações quando existirem).
-4. Fluxos críticos de UI nas fases com testes instrumentados (Fase 7+).
+4. Fluxos críticos de UI com testes instrumentados (Fase 4+).
 
 ## Convenções de escrita
 
