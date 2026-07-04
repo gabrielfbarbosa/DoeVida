@@ -42,11 +42,15 @@ br.com.doevida/
   **o porquê** da escolha técnica, nunca o quê.
 - `domain/` não pode importar `android.*`/`androidx.*` (testável na JVM pura).
 
-**Git** (detalhes na skill `git-commit`)
+**Git — GitFlow simplificado** (detalhes na skill `git-commit`)
 - Conventional Commits em inglês; um commit por unidade lógica de mudança.
-- Branch local por fase (`phase-N/<slug>`), merge em `main` ao concluir a fase.
-- **Claude nunca executa `git push`.** Gabriel cria o repositório e faz o push,
-  com revisão manual, ao final de cada fase.
+- `main` = produção (proibido commit direto) · `develop` = integração ·
+  `feature/<slug>` nasce de `develop` e volta com merge `--no-ff` ·
+  `release/*` e `hotfix/*` entram na Fase 5.
+- Sem branch fixa de staging/QA: ambientes são build types/flavors + faixas de
+  teste do Google Play; QA automatizado roda no CI a cada PR.
+- **Claude nunca executa `git push`.** Gabriel faz push, abre o PR `develop → main`
+  ao fechar cada fase e administra o repositório no GitHub.
 
 **Build e testes**
 ```bash
