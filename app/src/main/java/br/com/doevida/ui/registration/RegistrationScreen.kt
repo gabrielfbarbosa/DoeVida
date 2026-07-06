@@ -34,8 +34,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import br.com.doevida.R
 import br.com.doevida.data.local.Donation
 import br.com.doevida.domain.model.BloodType
@@ -48,7 +48,7 @@ import java.time.format.DateTimeFormatter
 @Composable
 fun RegistrationRoute(
     modifier: Modifier = Modifier,
-    viewModel: RegistrationViewModel = viewModel(factory = RegistrationViewModel.Factory),
+    viewModel: RegistrationViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     RegistrationScreen(
