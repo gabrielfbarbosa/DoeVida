@@ -1,5 +1,10 @@
 package br.com.doevida.ui.registration
 
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -32,9 +37,11 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import br.com.doevida.R
@@ -53,13 +60,32 @@ fun RegistrationRoute(
     viewModel: RegistrationViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    // Resultado ignorado de propósito: a notificação é um extra — negar a
+    // permissão não impede o registro da doação.
+    val notificationPermissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission(),
+    ) {}
+
     RegistrationScreen(
         uiState = uiState,
         onDonorNameChange = viewModel::onDonorNameChange,
         onSexSelect = viewModel::onSexSelect,
         onBloodTypeSelect = viewModel::onBloodTypeSelect,
         onDonationDateSelect = viewModel::onDonationDateSelect,
-        onSaveClick = viewModel::onSaveClick,
+        onSaveClick = {
+            // Pedido contextual (Android 13+): a permissão é solicitada no momento
+            // em que o lembrete passa a existir, não na abertura do app.
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                ContextCompat.checkSelfPermission(
+                    context,
+                    Manifest.permission.POST_NOTIFICATIONS,
+                ) != PackageManager.PERMISSION_GRANTED
+            ) {
+                notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+            }
+            viewModel.onSaveClick()
+        },
         modifier = modifier,
     )
 }

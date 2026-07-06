@@ -17,4 +17,7 @@
     <string name="eligibility_waiting_message">%1$s poderá doar novamente em %2$s (faltam %3$d dias).</string>
     <string name="date_picker_confirm">Confirmar</string>
     <string name="date_picker_cancel">Cancelar</string>
+    <string name="notification_channel_name">Lembretes de doação</string>
+    <string name="notification_eligible_title">Você já pode doar sangue novamente! 🩸</string>
+    <string name="notification_eligible_text">Sua carência terminou. Que tal agendar a próxima doação?</string>
 </resources>

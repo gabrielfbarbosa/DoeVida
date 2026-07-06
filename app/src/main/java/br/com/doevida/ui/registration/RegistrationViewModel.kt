@@ -6,6 +6,7 @@ import br.com.doevida.data.local.Donation
 import br.com.doevida.domain.donation.DonationEligibilityCalculator
 import br.com.doevida.domain.model.BloodType
 import br.com.doevida.domain.model.Sex
+import br.com.doevida.domain.reminder.ReminderScheduler
 import br.com.doevida.domain.repository.DonationRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.Clock
@@ -23,6 +24,7 @@ import kotlinx.coroutines.launch
 class RegistrationViewModel @Inject constructor(
     private val donationRepository: DonationRepository,
     private val eligibilityCalculator: DonationEligibilityCalculator,
+    private val reminderScheduler: ReminderScheduler,
     private val clock: Clock,
 ) : ViewModel() {
 
@@ -34,9 +36,15 @@ class RegistrationViewModel @Inject constructor(
         // este único collect substitui todas as recargas manuais da Fase 1.
         viewModelScope.launch {
             donationRepository.observeDonations().collect { donations ->
-                _uiState.update {
-                    it.copy(donations = donations, eligibility = computeEligibility(donations))
+                val eligibility = computeEligibility(donations)
+                // Cada recomputação sincroniza o lembrete: agenda quando há carência,
+                // cancela quando o doador já está apto (operação idempotente).
+                if (eligibility != null && !eligibility.isEligible) {
+                    reminderScheduler.scheduleEligibilityReminder(eligibility.eligibleFrom)
+                } else {
+                    reminderScheduler.cancelEligibilityReminder()
                 }
+                _uiState.update { it.copy(donations = donations, eligibility = eligibility) }
             }
         }
     }
