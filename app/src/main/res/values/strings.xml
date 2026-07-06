@@ -1,6 +1,9 @@
 <resources>
     <string name="app_name">Doe Vida</string>
     <string name="donor_name_label">Nome do doador</string>
+    <string name="sex_label">Sexo</string>
+    <string name="sex_male">Masculino</string>
+    <string name="sex_female">Feminino</string>
     <string name="blood_type_label">Tipo sanguíneo</string>
     <string name="donation_date_label">Data da última doação</string>
     <string name="donation_date_placeholder">Escolher data…</string>
@@ -8,6 +11,13 @@
     <string name="history_title">Histórico de doações</string>
     <string name="history_empty">Nenhuma doação registrada ainda.</string>
     <string name="donated_on">Doou em %1$s</string>
+    <string name="eligibility_ready_title">🩸 Apto para doar!</string>
+    <string name="eligibility_ready_message">%1$s já pode doar sangue novamente.</string>
+    <string name="eligibility_waiting_title">⏳ Em carência</string>
+    <string name="eligibility_waiting_message">%1$s poderá doar novamente em %2$s (faltam %3$d dias).</string>
     <string name="date_picker_confirm">Confirmar</string>
     <string name="date_picker_cancel">Cancelar</string>
+    <string name="notification_channel_name">Lembretes de doação</string>
+    <string name="notification_eligible_title">Você já pode doar sangue novamente! 🩸</string>
+    <string name="notification_eligible_text">Sua carência terminou. Que tal agendar a próxima doação?</string>
 </resources>

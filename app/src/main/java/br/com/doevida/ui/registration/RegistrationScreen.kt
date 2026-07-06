@@ -1,5 +1,10 @@
 package br.com.doevida.ui.registration
 
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -12,6 +17,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -31,14 +37,17 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import br.com.doevida.R
 import br.com.doevida.data.local.Donation
 import br.com.doevida.domain.model.BloodType
+import br.com.doevida.domain.model.Sex
 import br.com.doevida.ui.theme.DoeVidaTheme
 import java.time.Instant
 import java.time.LocalDate
@@ -51,12 +60,32 @@ fun RegistrationRoute(
     viewModel: RegistrationViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    // Resultado ignorado de propósito: a notificação é um extra — negar a
+    // permissão não impede o registro da doação.
+    val notificationPermissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission(),
+    ) {}
+
     RegistrationScreen(
         uiState = uiState,
         onDonorNameChange = viewModel::onDonorNameChange,
+        onSexSelect = viewModel::onSexSelect,
         onBloodTypeSelect = viewModel::onBloodTypeSelect,
         onDonationDateSelect = viewModel::onDonationDateSelect,
-        onSaveClick = viewModel::onSaveClick,
+        onSaveClick = {
+            // Pedido contextual (Android 13+): a permissão é solicitada no momento
+            // em que o lembrete passa a existir, não na abertura do app.
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                ContextCompat.checkSelfPermission(
+                    context,
+                    Manifest.permission.POST_NOTIFICATIONS,
+                ) != PackageManager.PERMISSION_GRANTED
+            ) {
+                notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+            }
+            viewModel.onSaveClick()
+        },
         modifier = modifier,
     )
 }
@@ -66,6 +95,7 @@ fun RegistrationRoute(
 fun RegistrationScreen(
     uiState: RegistrationUiState,
     onDonorNameChange: (String) -> Unit,
+    onSexSelect: (Sex) -> Unit,
     onBloodTypeSelect: (BloodType) -> Unit,
     onDonationDateSelect: (LocalDate) -> Unit,
     onSaveClick: () -> Unit,
@@ -80,6 +110,10 @@ fun RegistrationScreen(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
+        uiState.eligibility?.let { eligibility ->
+            EligibilityCard(eligibility = eligibility, dateFormatter = dateFormatter)
+        }
+
         OutlinedTextField(
             value = uiState.donorName,
             onValueChange = onDonorNameChange,
@@ -87,6 +121,20 @@ fun RegistrationScreen(
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
         )
+
+        Text(
+            text = stringResource(R.string.sex_label),
+            style = MaterialTheme.typography.titleSmall,
+        )
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Sex.entries.forEach { sex ->
+                FilterChip(
+                    selected = uiState.sex == sex,
+                    onClick = { onSexSelect(sex) },
+                    label = { Text(stringResource(sex.labelRes())) },
+                )
+            }
+        }
 
         Text(
             text = stringResource(R.string.blood_type_label),
@@ -156,6 +204,57 @@ fun RegistrationScreen(
             },
             onDismiss = { showDatePicker = false },
         )
+    }
+}
+
+private fun Sex.labelRes(): Int = when (this) {
+    Sex.MALE -> R.string.sex_male
+    Sex.FEMALE -> R.string.sex_female
+}
+
+@Composable
+private fun EligibilityCard(
+    eligibility: EligibilityUiModel,
+    dateFormatter: DateTimeFormatter,
+    modifier: Modifier = Modifier,
+) {
+    val containerColor = if (eligibility.isEligible) {
+        MaterialTheme.colorScheme.primaryContainer
+    } else {
+        MaterialTheme.colorScheme.surfaceVariant
+    }
+    Card(
+        modifier = modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = containerColor),
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            Text(
+                text = stringResource(
+                    if (eligibility.isEligible) {
+                        R.string.eligibility_ready_title
+                    } else {
+                        R.string.eligibility_waiting_title
+                    },
+                ),
+                style = MaterialTheme.typography.titleMedium,
+            )
+            Text(
+                text = if (eligibility.isEligible) {
+                    stringResource(R.string.eligibility_ready_message, eligibility.donorName)
+                } else {
+                    stringResource(
+                        R.string.eligibility_waiting_message,
+                        eligibility.donorName,
+                        eligibility.eligibleFrom.format(dateFormatter),
+                        eligibility.daysUntilEligible,
+                    )
+                },
+                style = MaterialTheme.typography.bodyMedium,
+            )
+        }
     }
 }
 
@@ -233,14 +332,34 @@ private fun RegistrationScreenPreview() {
         RegistrationScreen(
             uiState = RegistrationUiState(
                 donorName = "Gabriel Barbosa",
+                sex = Sex.MALE,
                 bloodType = BloodType.O_NEGATIVE,
                 donationDate = LocalDate.of(2026, 5, 2),
                 donations = listOf(
-                    Donation(1, "Gabriel Barbosa", BloodType.O_NEGATIVE, LocalDate.of(2026, 5, 2)),
-                    Donation(2, "Ana Souza", BloodType.A_POSITIVE, LocalDate.of(2026, 3, 14)),
+                    Donation(
+                        id = 1,
+                        donorName = "Gabriel Barbosa",
+                        sex = Sex.MALE,
+                        bloodType = BloodType.O_NEGATIVE,
+                        donationDate = LocalDate.of(2026, 5, 2),
+                    ),
+                    Donation(
+                        id = 2,
+                        donorName = "Ana Souza",
+                        sex = Sex.FEMALE,
+                        bloodType = BloodType.A_POSITIVE,
+                        donationDate = LocalDate.of(2026, 3, 14),
+                    ),
+                ),
+                eligibility = EligibilityUiModel(
+                    donorName = "Gabriel Barbosa",
+                    isEligible = false,
+                    eligibleFrom = LocalDate.of(2026, 7, 1),
+                    daysUntilEligible = 56,
                 ),
             ),
             onDonorNameChange = {},
+            onSexSelect = {},
             onBloodTypeSelect = {},
             onDonationDateSelect = {},
             onSaveClick = {},
