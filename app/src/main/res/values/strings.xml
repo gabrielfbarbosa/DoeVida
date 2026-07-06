@@ -11,6 +11,10 @@
     <string name="history_title">Histórico de doações</string>
     <string name="history_empty">Nenhuma doação registrada ainda.</string>
     <string name="donated_on">Doou em %1$s</string>
+    <string name="eligibility_ready_title">🩸 Apto para doar!</string>
+    <string name="eligibility_ready_message">%1$s já pode doar sangue novamente.</string>
+    <string name="eligibility_waiting_title">⏳ Em carência</string>
+    <string name="eligibility_waiting_message">%1$s poderá doar novamente em %2$s (faltam %3$d dias).</string>
     <string name="date_picker_confirm">Confirmar</string>
     <string name="date_picker_cancel">Cancelar</string>
 </resources>

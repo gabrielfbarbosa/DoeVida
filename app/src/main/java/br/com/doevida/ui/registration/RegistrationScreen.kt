@@ -12,6 +12,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -83,6 +84,10 @@ fun RegistrationScreen(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
+        uiState.eligibility?.let { eligibility ->
+            EligibilityCard(eligibility = eligibility, dateFormatter = dateFormatter)
+        }
+
         OutlinedTextField(
             value = uiState.donorName,
             onValueChange = onDonorNameChange,
@@ -182,6 +187,52 @@ private fun Sex.labelRes(): Int = when (this) {
 }
 
 @Composable
+private fun EligibilityCard(
+    eligibility: EligibilityUiModel,
+    dateFormatter: DateTimeFormatter,
+    modifier: Modifier = Modifier,
+) {
+    val containerColor = if (eligibility.isEligible) {
+        MaterialTheme.colorScheme.primaryContainer
+    } else {
+        MaterialTheme.colorScheme.surfaceVariant
+    }
+    Card(
+        modifier = modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = containerColor),
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            Text(
+                text = stringResource(
+                    if (eligibility.isEligible) {
+                        R.string.eligibility_ready_title
+                    } else {
+                        R.string.eligibility_waiting_title
+                    },
+                ),
+                style = MaterialTheme.typography.titleMedium,
+            )
+            Text(
+                text = if (eligibility.isEligible) {
+                    stringResource(R.string.eligibility_ready_message, eligibility.donorName)
+                } else {
+                    stringResource(
+                        R.string.eligibility_waiting_message,
+                        eligibility.donorName,
+                        eligibility.eligibleFrom.format(dateFormatter),
+                        eligibility.daysUntilEligible,
+                    )
+                },
+                style = MaterialTheme.typography.bodyMedium,
+            )
+        }
+    }
+}
+
+@Composable
 private fun DonationItem(
     donation: Donation,
     dateFormatter: DateTimeFormatter,
@@ -273,6 +324,12 @@ private fun RegistrationScreenPreview() {
                         bloodType = BloodType.A_POSITIVE,
                         donationDate = LocalDate.of(2026, 3, 14),
                     ),
+                ),
+                eligibility = EligibilityUiModel(
+                    donorName = "Gabriel Barbosa",
+                    isEligible = false,
+                    eligibleFrom = LocalDate.of(2026, 7, 1),
+                    daysUntilEligible = 56,
                 ),
             ),
             onDonorNameChange = {},

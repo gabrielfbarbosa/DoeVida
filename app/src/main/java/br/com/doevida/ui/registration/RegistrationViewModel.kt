@@ -3,10 +3,12 @@ package br.com.doevida.ui.registration
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import br.com.doevida.data.local.Donation
+import br.com.doevida.domain.donation.DonationEligibilityCalculator
 import br.com.doevida.domain.model.BloodType
 import br.com.doevida.domain.model.Sex
 import br.com.doevida.domain.repository.DonationRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
+import java.time.Clock
 import java.time.LocalDate
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -20,6 +22,8 @@ import kotlinx.coroutines.launch
 @HiltViewModel
 class RegistrationViewModel @Inject constructor(
     private val donationRepository: DonationRepository,
+    private val eligibilityCalculator: DonationEligibilityCalculator,
+    private val clock: Clock,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(RegistrationUiState())
@@ -30,9 +34,28 @@ class RegistrationViewModel @Inject constructor(
         // este único collect substitui todas as recargas manuais da Fase 1.
         viewModelScope.launch {
             donationRepository.observeDonations().collect { donations ->
-                _uiState.update { it.copy(donations = donations) }
+                _uiState.update {
+                    it.copy(donations = donations, eligibility = computeEligibility(donations))
+                }
             }
         }
+    }
+
+    // Identidade real de usuário só chega com o Auth (restante da Fase 3); até lá,
+    // o status exibido é o do doador do registro mais recente, considerando todo
+    // o histórico registrado com o mesmo nome.
+    private fun computeEligibility(donations: List<Donation>): EligibilityUiModel? {
+        val latest = donations.firstOrNull() ?: return null
+        val donorHistory = donations
+            .filter { it.donorName.equals(latest.donorName, ignoreCase = true) }
+            .map { it.donationDate }
+        val result = eligibilityCalculator.evaluate(latest.sex, donorHistory, LocalDate.now(clock))
+        return EligibilityUiModel(
+            donorName = latest.donorName,
+            isEligible = result.isEligible,
+            eligibleFrom = result.eligibleFrom,
+            daysUntilEligible = result.daysUntilEligible,
+        )
     }
 
     fun onDonorNameChange(name: String) {

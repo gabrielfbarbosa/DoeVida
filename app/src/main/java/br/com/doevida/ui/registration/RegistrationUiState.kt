@@ -11,8 +11,16 @@ data class RegistrationUiState(
     val bloodType: BloodType? = null,
     val donationDate: LocalDate? = null,
     val donations: List<Donation> = emptyList(),
+    val eligibility: EligibilityUiModel? = null,
     val isSaving: Boolean = false,
 ) {
     val isFormValid: Boolean
         get() = donorName.isNotBlank() && sex != null && bloodType != null && donationDate != null
 }
+
+data class EligibilityUiModel(
+    val donorName: String,
+    val isEligible: Boolean,
+    val eligibleFrom: LocalDate,
+    val daysUntilEligible: Long,
+)
