@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import br.com.doevida.data.local.Donation
 import br.com.doevida.domain.model.BloodType
+import br.com.doevida.domain.model.Sex
 import br.com.doevida.domain.repository.DonationRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.LocalDate
@@ -38,6 +39,10 @@ class RegistrationViewModel @Inject constructor(
         _uiState.update { it.copy(donorName = name) }
     }
 
+    fun onSexSelect(sex: Sex) {
+        _uiState.update { it.copy(sex = sex) }
+    }
+
     fun onBloodTypeSelect(bloodType: BloodType) {
         _uiState.update { it.copy(bloodType = bloodType) }
     }
@@ -55,13 +60,20 @@ class RegistrationViewModel @Inject constructor(
             donationRepository.addDonation(
                 Donation(
                     donorName = state.donorName.trim(),
+                    sex = requireNotNull(state.sex),
                     bloodType = requireNotNull(state.bloodType),
                     donationDate = requireNotNull(state.donationDate),
                 ),
             )
             // Nenhuma recarga aqui: o collect do init recebe a lista nova sozinho.
             _uiState.update {
-                it.copy(donorName = "", bloodType = null, donationDate = null, isSaving = false)
+                it.copy(
+                    donorName = "",
+                    sex = null,
+                    bloodType = null,
+                    donationDate = null,
+                    isSaving = false,
+                )
             }
         }
     }

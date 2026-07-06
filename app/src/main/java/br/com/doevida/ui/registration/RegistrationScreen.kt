@@ -39,6 +39,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import br.com.doevida.R
 import br.com.doevida.data.local.Donation
 import br.com.doevida.domain.model.BloodType
+import br.com.doevida.domain.model.Sex
 import br.com.doevida.ui.theme.DoeVidaTheme
 import java.time.Instant
 import java.time.LocalDate
@@ -54,6 +55,7 @@ fun RegistrationRoute(
     RegistrationScreen(
         uiState = uiState,
         onDonorNameChange = viewModel::onDonorNameChange,
+        onSexSelect = viewModel::onSexSelect,
         onBloodTypeSelect = viewModel::onBloodTypeSelect,
         onDonationDateSelect = viewModel::onDonationDateSelect,
         onSaveClick = viewModel::onSaveClick,
@@ -66,6 +68,7 @@ fun RegistrationRoute(
 fun RegistrationScreen(
     uiState: RegistrationUiState,
     onDonorNameChange: (String) -> Unit,
+    onSexSelect: (Sex) -> Unit,
     onBloodTypeSelect: (BloodType) -> Unit,
     onDonationDateSelect: (LocalDate) -> Unit,
     onSaveClick: () -> Unit,
@@ -87,6 +90,20 @@ fun RegistrationScreen(
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
         )
+
+        Text(
+            text = stringResource(R.string.sex_label),
+            style = MaterialTheme.typography.titleSmall,
+        )
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Sex.entries.forEach { sex ->
+                FilterChip(
+                    selected = uiState.sex == sex,
+                    onClick = { onSexSelect(sex) },
+                    label = { Text(stringResource(sex.labelRes())) },
+                )
+            }
+        }
 
         Text(
             text = stringResource(R.string.blood_type_label),
@@ -157,6 +174,11 @@ fun RegistrationScreen(
             onDismiss = { showDatePicker = false },
         )
     }
+}
+
+private fun Sex.labelRes(): Int = when (this) {
+    Sex.MALE -> R.string.sex_male
+    Sex.FEMALE -> R.string.sex_female
 }
 
 @Composable
@@ -233,14 +255,28 @@ private fun RegistrationScreenPreview() {
         RegistrationScreen(
             uiState = RegistrationUiState(
                 donorName = "Gabriel Barbosa",
+                sex = Sex.MALE,
                 bloodType = BloodType.O_NEGATIVE,
                 donationDate = LocalDate.of(2026, 5, 2),
                 donations = listOf(
-                    Donation(1, "Gabriel Barbosa", BloodType.O_NEGATIVE, LocalDate.of(2026, 5, 2)),
-                    Donation(2, "Ana Souza", BloodType.A_POSITIVE, LocalDate.of(2026, 3, 14)),
+                    Donation(
+                        id = 1,
+                        donorName = "Gabriel Barbosa",
+                        sex = Sex.MALE,
+                        bloodType = BloodType.O_NEGATIVE,
+                        donationDate = LocalDate.of(2026, 5, 2),
+                    ),
+                    Donation(
+                        id = 2,
+                        donorName = "Ana Souza",
+                        sex = Sex.FEMALE,
+                        bloodType = BloodType.A_POSITIVE,
+                        donationDate = LocalDate.of(2026, 3, 14),
+                    ),
                 ),
             ),
             onDonorNameChange = {},
+            onSexSelect = {},
             onBloodTypeSelect = {},
             onDonationDateSelect = {},
             onSaveClick = {},

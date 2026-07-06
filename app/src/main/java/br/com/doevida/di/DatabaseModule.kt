@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.room.Room
 import br.com.doevida.data.local.DoeVidaDatabase
 import br.com.doevida.data.local.DonationDao
+import br.com.doevida.data.local.MIGRATION_1_2
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -20,7 +21,9 @@ object DatabaseModule {
     @Provides
     @Singleton
     fun provideDatabase(@ApplicationContext context: Context): DoeVidaDatabase =
-        Room.databaseBuilder(context, DoeVidaDatabase::class.java, "doevida.db").build()
+        Room.databaseBuilder(context, DoeVidaDatabase::class.java, "doevida.db")
+            .addMigrations(MIGRATION_1_2)
+            .build()
 
     @Provides
     fun provideDonationDao(database: DoeVidaDatabase): DonationDao = database.donationDao()
