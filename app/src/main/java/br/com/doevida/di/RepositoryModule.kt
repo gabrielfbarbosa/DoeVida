@@ -1,6 +1,8 @@
 package br.com.doevida.di
 
+import br.com.doevida.data.repository.BloodCenterRepositoryImpl
 import br.com.doevida.data.repository.DonationRepositoryImpl
+import br.com.doevida.domain.repository.BloodCenterRepository
 import br.com.doevida.domain.repository.DonationRepository
 import dagger.Binds
 import dagger.Module
@@ -17,4 +19,8 @@ interface RepositoryModule {
     @Binds
     @Singleton
     fun bindDonationRepository(impl: DonationRepositoryImpl): DonationRepository
+
+    @Binds
+    @Singleton
+    fun bindBloodCenterRepository(impl: BloodCenterRepositoryImpl): BloodCenterRepository
 }
