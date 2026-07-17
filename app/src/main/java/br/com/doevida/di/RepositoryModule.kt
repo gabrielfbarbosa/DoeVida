@@ -1,7 +1,9 @@
 package br.com.doevida.di
 
+import br.com.doevida.data.auth.FirebaseAuthRepository
 import br.com.doevida.data.repository.BloodCenterRepositoryImpl
 import br.com.doevida.data.repository.DonationRepositoryImpl
+import br.com.doevida.domain.repository.AuthRepository
 import br.com.doevida.domain.repository.BloodCenterRepository
 import br.com.doevida.domain.repository.DonationRepository
 import dagger.Binds
@@ -23,4 +25,8 @@ interface RepositoryModule {
     @Binds
     @Singleton
     fun bindBloodCenterRepository(impl: BloodCenterRepositoryImpl): BloodCenterRepository
+
+    @Binds
+    @Singleton
+    fun bindAuthRepository(impl: FirebaseAuthRepository): AuthRepository
 }
