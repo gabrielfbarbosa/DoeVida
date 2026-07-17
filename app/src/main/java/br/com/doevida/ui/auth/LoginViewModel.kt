@@ -50,6 +50,11 @@ class LoginViewModel @Inject constructor(
                 donationRepository.restoreFromCloud()
                 // Sem navegação aqui: o gate no MainActivity observa o estado de
                 // autenticação e troca para o app principal sozinho.
+                //
+                // Reset obrigatório: este ViewModel é escopado à Activity e sobrevive
+                // ao logout — sem isso, um novo login encontraria isLoading=true preso
+                // (botão desabilitado) e as credenciais anteriores ainda em memória.
+                _uiState.value = LoginUiState()
             } catch (e: AuthException) {
                 _uiState.update { it.copy(isLoading = false, error = e.error) }
             }
