@@ -13,4 +13,7 @@ interface DonationRepository {
     fun observeDonations(): Flow<List<Donation>>
 
     suspend fun addDonation(donation: Donation)
+
+    /** Puxa o histórico da nuvem para o banco local (ex.: app recém-instalado). */
+    suspend fun restoreFromCloud()
 }

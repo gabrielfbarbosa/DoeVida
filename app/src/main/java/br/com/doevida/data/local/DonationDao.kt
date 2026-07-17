@@ -15,4 +15,7 @@ interface DonationDao {
     // se atualiza sozinha — sem as recargas manuais que a Fase 1 fazia.
     @Query("SELECT * FROM donations ORDER BY donationDate DESC, id DESC")
     fun observeAll(): Flow<List<Donation>>
+
+    @Query("SELECT COUNT(*) FROM donations")
+    suspend fun count(): Int
 }

@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import br.com.doevida.domain.model.AuthException
 import br.com.doevida.domain.repository.AuthRepository
+import br.com.doevida.domain.repository.DonationRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -15,6 +16,7 @@ import kotlinx.coroutines.launch
 @HiltViewModel
 class LoginViewModel @Inject constructor(
     private val authRepository: AuthRepository,
+    private val donationRepository: DonationRepository,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(LoginUiState())
@@ -44,6 +46,8 @@ class LoginViewModel @Inject constructor(
                 } else {
                     authRepository.signIn(state.email.trim(), state.password)
                 }
+                // Reinstalou o app? Puxa o histórico da nuvem para o Room local.
+                donationRepository.restoreFromCloud()
                 // Sem navegação aqui: o gate no MainActivity observa o estado de
                 // autenticação e troca para o app principal sozinho.
             } catch (e: AuthException) {
