@@ -16,6 +16,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
@@ -72,7 +73,11 @@ fun LoginScreen(
             value = uiState.email,
             onValueChange = onEmailChange,
             label = { Text(stringResource(R.string.auth_email_label)) },
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
+            keyboardOptions = KeyboardOptions(
+                keyboardType = KeyboardType.Email,
+                // E-mail é case-insensitive; capitalização automática só confunde.
+                capitalization = KeyboardCapitalization.None,
+            ),
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
         )

@@ -38,13 +38,18 @@ class LoginViewModel @Inject constructor(
         val state = _uiState.value
         if (!state.isFormValid || state.isLoading) return
 
+        // E-mail é identificador case-insensitive: o Firebase já normaliza para
+        // minúsculas ("A@a.com" e "a@a.com" são a MESMA conta) — normalizar aqui
+        // torna esse contrato explícito em vez de implícito no provedor.
+        val email = state.email.trim().lowercase()
+
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, error = null) }
             try {
                 if (state.isRegisterMode) {
-                    authRepository.signUp(state.email.trim(), state.password)
+                    authRepository.signUp(email, state.password)
                 } else {
-                    authRepository.signIn(state.email.trim(), state.password)
+                    authRepository.signIn(email, state.password)
                 }
                 // Reinstalou o app? Puxa o histórico da nuvem para o Room local.
                 donationRepository.restoreFromCloud()
