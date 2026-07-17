@@ -3,6 +3,9 @@
 /local.properties
 /.idea/
 .claude/settings.local.json
+
+# Firebase: identifica o projeto e as chaves de API — nunca versionar (ver skill ci-pipeline)
+app/google-services.json
 .DS_Store
 /build
 /captures
