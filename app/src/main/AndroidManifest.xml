@@ -28,6 +28,14 @@
             </intent-filter>
         </activity>
 
+        <service
+            android:name=".data.push.DoeVidaMessagingService"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.google.firebase.MESSAGING_EVENT" />
+            </intent-filter>
+        </service>
+
         <!-- Remove a inicialização automática do WorkManager: a DoeVidaApplication
              fornece a configuração on-demand com a HiltWorkerFactory. -->
         <provider
